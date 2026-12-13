@@ -67,7 +67,9 @@ src/
 | „přes“, „bust“ | bust |
 | „zpět“ | vrátit poslední zápis |
 
-Sčítání šipek: každé číslo = jedna šipka, „bull“ = 50, „single bull“ / „pětadvacet“ = 25, „vedle“ = 0.
+Sčítání šipek: slovo „a“ (nebo „plus“) vždy odděluje šipky – „spočítej dvacet pět a sedmnáct a triple čtrnáct“
+= 25 + 17 + 42. Bez „a“ je každé číselné slovo jedna šipka („dvacet pět“ = 20 + 5).
+„bull“ = 50, „single bull“ / „pětadvacet“ = 25, „vedle“ = 0.
 Po 3. šipce se součet zapíše hned, po 1–2 šipkách po 2,5 s ticha. Zavření doublem nebo bust se zapíše okamžitě
 bez dotazu na počet šipek.
 

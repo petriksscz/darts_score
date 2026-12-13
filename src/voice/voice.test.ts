@@ -126,6 +126,14 @@ describe('jednotlivé šipky', () => {
     ['triple čtrnáct sedmnáct pět', 'T14 S17 S5'],
     ['T14 17 5', 'T14 S17 S5'],
     ['t 14, 17 a 5', 'T14 S17 S5'],
+    ['dvacet pět a sedmnáct a triple čtrnáct', '25 S17 T14'],
+    ['triple dvacet a dvacet a pět', 'T20 S20 S5'],
+    ['double dvacet pět a bull', 'Bull Bull'],
+    ['dvacet plus pět', 'S20 S5'],
+    ['a dvacet a a pět a', 'S20 S5'],
+    ['vedle a D16', 'S0 D16'],
+    ['triple dvacet pět a 1', 'T20 S5 S1'],
+    ['trojitá čtrnáctka a pětka', 'T14 S5'],
     ['double dvacet', 'D20'],
     ['bull', 'Bull'],
     ['single bull', '25'],
@@ -136,7 +144,8 @@ describe('jednotlivé šipky', () => {
     ['dvojitá šestnáctka', 'D16'],
   ])('"%s" → %s', (t, out) => expect(darts(t)).toBe(out));
 
-  it.each(['triple', 'triple 25', 'double 21', 'triple nula', '20 20 20 20', 'dvacet a ahoj', 'treble bull'])('odmítne "%s"', (t) =>
+  it.each(['dvacet a sto', 'pět šest a sedm osm', '1 a 2 a 3 a 4', 'triple a 20',
+    'triple', 'triple 25', 'double 21', 'triple nula', '20 20 20 20', 'dvacet a ahoj', 'treble bull'])('odmítne "%s"', (t) =>
     expect(darts(t)).toBeNull(),
   );
 });
@@ -147,6 +156,8 @@ describe('sčítání hlasem', () => {
     expect(total('sečti T20 T20 20')).toBe(140);
     expect(total('spočítej 20 1')).toBe(21);
     expect(cmd('spočítej')).toEqual({ type: 'dart-list', darts: [] });
+    expect(total('spočítej dvacet pět a sedmnáct a triple čtrnáct')).toBe(25 + 17 + 42);
+    expect(total('spočítej pět a dvacet')).toBe(25); // "a" vždy odděluje: 5 + 20
   });
 
   it('s double/triple/bull i bez "spočítej", samotné číslo zůstává součtem', () => {

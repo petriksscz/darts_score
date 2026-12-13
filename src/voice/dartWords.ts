@@ -4,9 +4,10 @@ import { parseCzechNumberTokens } from './czechNumbers';
 /**
  * Převod slov na jednotlivé šipky: "triple čtrnáct sedmnáct pět" → [T14, S17, S5].
  *
- * Každé číselné slovo = jedna šipka ("dvacet pět" = S20 + S5; 25 řekněte jako
- * "pětadvacet", "25" nebo "single bull"). Vrací null, pokud promluva obsahuje
- * cokoli, co se šipkami nesouvisí – nic se pak nezapíše.
+ * Oddělovač "a" (nebo "plus") DEFINITIVNĚ odděluje šipky: "dvacet pět a sedmnáct a
+ * triple čtrnáct" = [S25, S17, T14]. Mezi oddělovači musí být právě jedna šipka.
+ * Bez oddělovače je každé číselné slovo jedna šipka ("dvacet pět" = S20 + S5).
+ * Vrací null, pokud promluva obsahuje cokoli, co se šipkami nesouvisí – nic se pak nezapíše.
  */
 
 const TRIPLE = new Set(['t', 'triple', 'tripl', 'tripel', 'trippel', 'treble', 'trebl', 'trojita', 'trojitou', 'trojity', 'trojite', 'trojnasobek', 'trojnasobna', 'trojnasobnou']);
@@ -15,7 +16,9 @@ const SINGLE = new Set(['s', 'single', 'singl', 'jednoducha', 'jednoduchou']);
 const BULL = new Set(['bull', 'bul', 'bulu', 'bullu', 'bulls', 'bullseye', 'bulseye', 'bullsey', 'byk', 'byka']);
 const MISS = new Set(['vedle', 'mimo', 'nula', 'nic', 'netrefa']);
 /** Spojky mezi šipkami, které ignorujeme. */
-const JOINERS = new Set(['a', 'plus', 'pak', 'potom']);
+const JOINERS = new Set(['pak', 'potom']);
+/** Pevné oddělovače šipek. */
+const SEPARATORS = new Set(['a', 'plus']);
 
 /** Hovorové tvary: "čtrnáctka", "dvacítku", "trojka"… */
 const COLLOQUIAL: Array<[string, number]> = [
@@ -43,8 +46,55 @@ function make(multiplier: Multiplier, segment: number): Dart | null {
   return { segment, multiplier };
 }
 
+/** Jedna šipka z úseku mezi oddělovači: [násobič] + (číslo, i víceslovné | bull | vedle | T14). */
+function parseOneDart(seg: string[]): Dart | null {
+  const words = seg.filter((w) => !JOINERS.has(w));
+  if (words.length === 0) return null;
+  const first = words[0];
+  let mult: Multiplier | null = null;
+  let rest = words;
+  if (TRIPLE.has(first) || DOUBLE.has(first) || SINGLE.has(first)) {
+    mult = TRIPLE.has(first) ? 3 : DOUBLE.has(first) ? 2 : 1;
+    rest = words.slice(1);
+  }
+  if (rest.length === 0) return null;
+  if (rest.length === 1) {
+    // jedno slovo: použije běžný parser (T14, bull, vedle, čtrnáctka…)
+    const d = parseSequence(mult === null ? rest : words);
+    return d && d.length === 1 ? d[0] : null;
+  }
+  // víceslovné číslo, např. "dvacet pět" = 25
+  const n = parseCzechNumberTokens(rest);
+  return n === null ? null : make(mult ?? 1, n);
+}
+
 /** Max. 3 šipky; null = promluva není čistý popis šipek. */
 export function parseDartTokens(tokens: string[]): Dart[] | null {
+  if (!tokens.some((w) => SEPARATORS.has(w))) return parseSequence(tokens);
+  const darts: Dart[] = [];
+  let seg: string[] = [];
+  const flush = (): boolean => {
+    if (seg.length === 0) return true; // "a" na začátku/konci nebo dvakrát za sebou
+    // Přednostně jedna šipka ("dvacet pět" = 25); když to nejde a rozpoznávač
+    // vynechal "a" ("T14 17 a 5"), vezme se úsek jako více šipek.
+    const one = parseOneDart(seg);
+    const list = one ? [one] : parseSequence(seg);
+    seg = [];
+    if (!list || list.length === 0) return false;
+    darts.push(...list);
+    return true;
+  };
+  for (const w of tokens) {
+    if (SEPARATORS.has(w)) {
+      if (!flush()) return null;
+    } else seg.push(w);
+  }
+  if (!flush()) return null;
+  return darts.length > 3 ? null : darts;
+}
+
+/** Bez oddělovačů: každé číselné slovo = jedna šipka. */
+function parseSequence(tokens: string[]): Dart[] | null {
   const darts: Dart[] = [];
   let mult: Multiplier | null = null;
 

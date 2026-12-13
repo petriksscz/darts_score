@@ -11,7 +11,8 @@ const MODES: { id: ListenMode; label: string; hint: string }[] = [
 const COMMANDS: [string, string][] = [
   ['„65“ · „šedesát pět“ · „pětašedesát“', 'zapíše nához'],
   ['„sto čtyřicet“ · „sto osmdesát“', 'zapíše nához'],
-  ['„spočítej triple čtrnáct, sedmnáct, pět“', 'sečte jednotlivé šipky (T14 + 17 + 5 = 64) a zapíše'],
+  ['„spočítej triple čtrnáct a sedmnáct a pět“', 'sečte jednotlivé šipky (T14 + 17 + 5 = 64) a zapíše'],
+  ['„spočítej dvacet pět a sedmnáct a dvacet“', '„a“ vždy odděluje šipky: 25 + 17 + 20 = 62'],
   ['„T20 T20 D20“ · „triple dvacet, pět, jedna“', 's double/triple/bull se sčítá i bez „spočítej“'],
   ['„nula“ · „nic“', '0 bodů'],
   ['„konec“', 'zavření legu – pak „jedna“, „dvě“ nebo „tři“ (šipky)'],
@@ -40,8 +41,8 @@ export function HelpDialog({ voice, onClose }: { voice: VoiceControl; onClose: (
           nahlásí přesně svůj zbytek, aplikace se zeptá, jestli zavřel.
         </p>
         <p className="help__note">
-          <b>Sčítání šipek:</b> každé číslo je jedna šipka („dvacet pět“ = 20 + 5; pětadvacítku řekněte „single bull“ nebo
-          „pětadvacet“), „bull“ = 50, „vedle“ = 0. Po třetí šipce se součet zapíše hned. Po jedné nebo dvou šipkách se zapíše
+          <b>Sčítání šipek:</b> šipky oddělujte slovem <b>„a“</b> – mezi dvěma „a“ je vždy jedna šipka, takže „dvacet pět a
+          pět“ = 25 + 5. Bez „a“ je každé číselné slovo samostatná šipka („dvacet pět“ = 20 + 5). „bull“ = 50, „vedle“ = 0. Po třetí šipce se součet zapíše hned. Po jedné nebo dvou šipkách se zapíše
           po krátké pauze – nebo můžete další šipku říct v dalším stisku. Když hráč zavře doublem nebo přehodí, zapíše se to
           okamžitě (aplikace se už neptá na počet šipek). „Zpět“ rozpracovaný součet zruší.
         </p>
