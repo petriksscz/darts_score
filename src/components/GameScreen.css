@@ -1,74 +1,46 @@
+/* Celá hra na jednu obrazovku: lišta, bloky hráčů (co nejvíc místa), mikrofon, stavový řádek. */
 .game {
+  height: 100dvh;
   display: grid;
-  gap: 0.6rem;
-  max-width: 1500px;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  max-width: 1800px;
   margin: 0 auto;
-  padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom))
-    max(0.6rem, env(safe-area-inset-left));
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
 }
 
 .game__board {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
 }
 
-.game__controls {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.6rem;
-}
-
-.game__card {
-  padding: 0.75rem;
-  border-radius: var(--radius);
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-}
-
-/* Tablet / notebook: hlas vlevo, klávesnice vpravo */
-@media (min-width: 820px) {
-  .game__controls {
-    grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.2fr);
-    align-items: start;
-  }
-}
-
-/* Velká obrazovka na šířku: scoreboard vlevo, ovládání vpravo */
-@media (min-width: 1280px) and (min-aspect-ratio: 16/10) {
-  .game {
-    grid-template-columns: 1fr 440px;
-    grid-template-areas:
-      'head head'
-      'board controls'
-      'feedback controls';
-    align-items: start;
-  }
-  .game > .mh {
-    grid-area: head;
-  }
+/* Mobil a tablet na výšku: bloky pod sebou (každý přes celou šířku = větší čísla). */
+@media (max-width: 1024px) and (orientation: portrait) {
   .game__board {
-    grid-area: board;
-  }
-  .game > .fb {
-    grid-area: feedback;
-  }
-  .game__controls {
-    grid-area: controls;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
-@media (max-width: 560px) {
+/* Nízké obrazovky (telefon na šířku): menší lišty, ať bloky hráčů zůstanou velké. */
+@media (max-height: 480px) {
   .game {
-    gap: 0.45rem;
-    padding-left: 0.4rem;
-    padding-right: 0.4rem;
+    gap: 0.3rem;
   }
-  .game__board {
-    gap: 0.4rem;
+  .game .mic__btn {
+    min-height: 52px;
   }
-  .game__card {
-    padding: 0.55rem;
+  .game .fb {
+    min-height: 38px;
+    padding-block: 0.15rem;
+  }
+  .game .mh {
+    padding-block: 0.15rem;
+  }
+  .game .mh .btn {
+    min-height: 34px;
   }
 }

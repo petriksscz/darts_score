@@ -3,7 +3,15 @@ import { describeFormat } from '../domain/format';
 import type { MatchState } from '../domain/types';
 import './MatchHeader.css';
 
-export function MatchHeader({ match, onStats, onMenu }: { match: MatchState; onStats: () => void; onMenu: () => void }) {
+interface Props {
+  match: MatchState;
+  onStats: () => void;
+  onMenu: () => void;
+  onHelp: () => void;
+  onManual: () => void;
+}
+
+export function MatchHeader({ match, onStats, onMenu, onHelp, onManual }: Props) {
   const { config, legs, setsWon, legsWonInSet, legsWonTotal } = match;
   const leg = legs[legs.length - 1];
   const isSets = config.format.kind === 'sets';
@@ -37,6 +45,12 @@ export function MatchHeader({ match, onStats, onMenu }: { match: MatchState; onS
       <div className="mh__actions">
         {/* Tlačítko Sdílet platformy claude.ai (mimo claude.ai se nezobrazí). */}
         {createElement('claude-share')}
+        <button className="btn mh__help" onClick={onHelp} aria-label="Nápověda – co říkat">
+          ? <span className="mh__lbl">Co říkat</span>
+        </button>
+        <button className="btn btn--ghost" onClick={onManual} title="Ruční zadání skóre">
+          Ručně
+        </button>
         <button className="btn btn--ghost" onClick={onStats}>
           Statistiky
         </button>

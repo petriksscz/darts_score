@@ -7,11 +7,12 @@ import type { AppAction, AppState, GameCommand } from '../state/gameReducer';
 import { useVoiceControl } from '../voice/useVoiceControl';
 import { CheckoutDialog } from './CheckoutDialog';
 import { FeedbackBar } from './FeedbackBar';
-import { ManualInput } from './ManualInput';
+import { HelpDialog } from './HelpDialog';
+import { ManualDialog } from './ManualDialog';
 import { MatchHeader } from './MatchHeader';
+import { MicBar } from './MicBar';
 import { PlayerPanel } from './PlayerPanel';
 import { StatsPanel } from './StatsPanel';
-import { VoicePanel } from './VoicePanel';
 import { WinnerOverlay } from './WinnerOverlay';
 import './GameScreen.css';
 
@@ -25,6 +26,8 @@ export function GameScreen({ state, match, dispatch }: Props) {
   const [typed, setTyped] = useState('');
   const [showStats, setShowStats] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showManual, setShowManual] = useState(false);
 
   const manual = useCallback((command: GameCommand) => dispatch({ type: 'command', command, source: 'manual' }), [dispatch]);
 
@@ -68,6 +71,9 @@ export function GameScreen({ state, match, dispatch }: Props) {
       } else if (e.key === 'Backspace') setTyped((t) => t.slice(0, -1));
       else if (e.key === 'Escape') {
         setTyped('');
+        setShowHelp(false);
+        setShowManual(false);
+        setShowStats(false);
         manual({ type: 'cancel' });
       } else if (e.key === 'Enter' && typedRef.current !== '' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
@@ -102,32 +108,38 @@ export function GameScreen({ state, match, dispatch }: Props) {
 
   return (
     <div className="game">
-      <MatchHeader match={match} onStats={() => setShowStats(true)} onMenu={() => setConfirmExit(true)} />
+      <MatchHeader
+        match={match}
+        onStats={() => setShowStats(true)}
+        onMenu={() => setConfirmExit(true)}
+        onHelp={() => setShowHelp(true)}
+        onManual={() => setShowManual(true)}
+      />
 
       <section className="game__board" aria-label="Scoreboard">
         {panel(0)}
         {panel(1)}
       </section>
 
-      <FeedbackBar feedback={state.feedback} onUndo={() => manual({ type: 'undo' })} />
+      <MicBar voice={voice} disabled={over} onManual={() => setShowManual(true)} />
 
-      <section className="game__controls">
-        <div className="game__card">
-          <VoicePanel voice={voice} disabled={over} />
-        </div>
-        <div className="game__card">
-          <ManualInput
-            disabled={over}
-            value={typed}
-            onChange={setTyped}
-            onSubmit={(points) => manual({ type: 'score', points })}
-            onUndo={() => manual({ type: 'undo' })}
-            onBust={() => manual({ type: 'bust' })}
-            onCheckout={() => manual({ type: 'checkout' })}
-            canCheckout={!over && isFinishable(remaining)}
-          />
-        </div>
-      </section>
+      <FeedbackBar feedback={state.feedback} onUndo={() => manual({ type: 'undo' })} typed={showManual ? '' : typed} />
+
+      {showHelp && <HelpDialog voice={voice} onClose={() => setShowHelp(false)} />}
+
+      {showManual && (
+        <ManualDialog
+          disabled={over}
+          value={typed}
+          onChange={setTyped}
+          onSubmit={(points) => manual({ type: 'score', points })}
+          onUndo={() => manual({ type: 'undo' })}
+          onBust={() => manual({ type: 'bust' })}
+          onCheckout={() => manual({ type: 'checkout' })}
+          canCheckout={!over && isFinishable(remaining)}
+          onClose={() => setShowManual(false)}
+        />
+      )}
 
       {state.pendingCheckout && (
         <CheckoutDialog

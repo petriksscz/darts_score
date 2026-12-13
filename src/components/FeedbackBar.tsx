@@ -2,7 +2,15 @@ import type { Feedback } from '../state/gameReducer';
 import './FeedbackBar.css';
 
 /** Potvrzení posledního zápisu (nebo chyby) – vždy viditelné, bez rušivých animací. */
-export function FeedbackBar({ feedback, onUndo }: { feedback: Feedback | null; onUndo: () => void }) {
+export function FeedbackBar({ feedback, onUndo, typed }: { feedback: Feedback | null; onUndo: () => void; typed?: string }) {
+  if (typed)
+    return (
+      <div className="fb fb--info" role="status">
+        <span className="fb__text">
+          Zápis z klávesnice: <b className="num" style={{ fontSize: '1.4em' }}>{typed}</b> – Enter potvrdí, Esc zruší
+        </span>
+      </div>
+    );
   if (!feedback) return <div className="fb fb--empty">Zadejte skóre hlasem nebo klávesnicí.</div>;
   const canUndo = feedback.kind === 'ok' || feedback.kind === 'bust' || feedback.kind === 'leg' || feedback.kind === 'match';
   return (

@@ -1,0 +1,128 @@
+.mic {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.mic__btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: clamp(72px, 11vh, 110px);
+  padding: 0 1.2rem;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1d2740, #131b2c);
+  border: 3px solid #2e3b58;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.mic__btn.is-on {
+  background: linear-gradient(180deg, #6b161b, #420d11);
+  border-color: var(--red);
+}
+
+.mic__btn--manual {
+  grid-template-columns: 1fr;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.mic__icon {
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+}
+
+.mic__btn.is-on .mic__icon {
+  background: var(--red);
+  color: #fff;
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 10px rgb(239 68 68 / 0.18);
+  }
+}
+
+.mic__title {
+  font-size: clamp(1rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.mic__heard {
+  max-width: 45vw;
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mic__heard b {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+}
+
+.mic__heard small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.mic__ok b {
+  color: var(--green);
+}
+
+.mic__bad b {
+  color: #ff9b9b;
+}
+
+.mic__interim {
+  font-style: italic;
+  color: #cbd5e1;
+}
+
+.mic__tip {
+  color: var(--muted);
+}
+
+.mic__error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #2a1012;
+  border: 1px solid #6b1d22;
+  color: #ffb4b4;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .mic__btn {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0.6rem 0.9rem;
+  }
+  .mic__heard {
+    grid-column: 1 / -1;
+    max-width: none;
+    text-align: center;
+  }
+  .mic__heard:empty {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .mic__tip {
+    display: none;
+  }
+}

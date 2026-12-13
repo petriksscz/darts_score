@@ -24,6 +24,7 @@
 }
 
 .mh__phase {
+  white-space: nowrap;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--accent);
@@ -77,4 +78,45 @@ claude-share {
   align-self: center;
   --claude-background: transparent;
   --claude-color: var(--text);
+}
+
+.mh__help {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .mh__lbl {
+    display: none;
+  }
+}
+
+.mh__info {
+  overflow: hidden;
+}
+
+.mh__phase {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .mh {
+    padding: 0.3rem 0.4rem;
+  }
+  .mh__format {
+    display: none;
+  }
+  .mh__phase {
+    font-size: 0.95rem;
+  }
+  .mh__actions {
+    gap: 0.15rem;
+  }
+  .mh__actions .btn {
+    min-height: 40px;
+    padding: 0 0.45rem;
+    font-size: 0.8rem;
+  }
 }

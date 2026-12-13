@@ -1,186 +1,208 @@
+/* Blok hráče je "size" kontejner: písmo se škáluje podle šířky I výšky bloku. */
 .pp {
-  container-type: inline-size;
+  container-type: size;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
-  padding: clamp(0.6rem, 2vw, 1.1rem);
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius);
   background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%);
-  border: 2px solid var(--line);
-  opacity: 0.72;
+  border: 3px solid var(--line);
 }
 
 .pp--active {
-  opacity: 1;
   border-color: var(--accent);
-  background: linear-gradient(180deg, #1e2335 0%, #12141f 100%);
-  box-shadow: 0 0 0 1px var(--accent), 0 10px 40px rgb(255 214 10 / 0.12);
+  background: linear-gradient(180deg, #1c2133 0%, #10131d 100%);
+  box-shadow: 0 0 40px rgb(255 214 10 / 0.15);
 }
 
 .pp--winner {
   border-color: var(--green);
-  opacity: 1;
 }
 
+/* Pruh se jménem – u hráče na tahu plně žlutý jako v TV grafice. */
 .pp__head {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  background: rgb(255 255 255 / 0.04);
+  border-bottom: 1px solid var(--line);
 }
 
-.pp__turn {
-  width: 1em;
-  color: var(--accent);
-  font-size: clamp(1rem, 6cqi, 1.6rem);
+.pp--active .pp__head {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
 }
 
 .pp__name {
-  margin: 0;
   flex: 1;
   min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--font-num);
-  font-size: clamp(1.1rem, 8cqi, 2.2rem);
+  font-size: clamp(1.1rem, min(9cqi, 7cqh), 3.4rem);
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.pp--active .pp__name {
-  color: var(--accent);
+  letter-spacing: 0.02em;
 }
 
 .pp__starter {
-  color: var(--accent);
-  font-size: 0.8rem;
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .pp__counters {
   display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
 .pp__counter {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 3.2em;
-  padding: 0.25rem 0.5rem;
+  align-items: baseline;
+  gap: 0.2em;
+  padding: 0.05em 0.35em;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 0.35);
+  color: var(--text);
+  font-size: clamp(1.1rem, min(8cqi, 6.5cqh), 3rem);
+  font-weight: 800;
 }
 
 .pp__counter span {
-  font-family: var(--font-ui);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.45em;
   color: var(--muted);
 }
 
-.pp__counter b {
-  font-size: clamp(1.05rem, 6cqi, 1.6rem);
+.pp__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+  min-height: 0;
+  padding: 1cqh 0.5rem;
 }
 
 .pp__score {
-  font-size: clamp(3.4rem, 34cqi, 11rem);
+  font-size: min(46cqi, 50cqh);
   font-weight: 800;
-  line-height: 0.9;
-  text-align: center;
-  letter-spacing: -0.02em;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: #c5cbd6;
 }
 
 .pp--active .pp__score {
   color: #fff;
 }
 
-.pp__onturn {
-  align-self: center;
-  padding: 0.15rem 0.8rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 800;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-}
-
-.pp__last {
+.pp__hint {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--line);
+  justify-content: center;
 }
 
-.pp__last span {
-  font-size: 0.72rem;
+.pp__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: clamp(0.9rem, min(5cqi, 4cqh), 1.8rem);
+}
+
+.pp__stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.pp__stat span {
+  font-size: 0.5em;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--muted);
 }
 
-.pp__last b {
-  font-size: clamp(1.4rem, 10cqi, 2.6rem);
+.pp__stat b {
+  font-size: 1.1em;
 }
 
 .is-bust {
   color: var(--red);
 }
 
-.pp__hint {
-  min-height: 0;
-}
-
 .pp__history {
-  list-style: none;
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3.6em, 1fr));
-  gap: 0.3rem;
+  list-style: none;
+  overflow: hidden;
+  font-size: 0.8em;
 }
 
 .pp__history li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.2rem 0;
+  padding: 0.05em 0.35em;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.03);
-  border: 1px solid var(--line);
-}
-
-.pp__h-pts {
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.pp__h-rem {
-  font-size: 0.75rem;
+  background: rgb(255 255 255 / 0.05);
   color: var(--muted);
 }
 
-.pp__history li.is-ton .pp__h-pts {
+.pp__history li:first-child {
+  color: var(--text);
+}
+
+.pp__history li.is-ton {
   color: #ffe37a;
 }
 
 .pp__history li.is-co {
-  border-color: var(--green);
+  color: var(--green);
 }
 
-@container (max-width: 260px) {
+.pp__history li.is-bust {
+  color: var(--red);
+}
+
+@container (max-width: 300px) {
   .pp__history {
     display: none;
   }
-  .pp__counter {
-    min-width: 2.6em;
-    padding: 0.15rem 0.3rem;
+  .pp__foot {
+    justify-content: space-between;
+  }
+}
+
+/* Široký a nízký blok (mobil na výšku – bloky pod sebou, telefon na šířku):
+   skóre vlevo, checkout vpravo, ať je obojí co největší. */
+@container (min-aspect-ratio: 3 / 2) {
+  .pp__body {
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 4cqi;
+  }
+  .pp__score {
+    font-size: min(36cqi, 56cqh);
+  }
+  .pp__hint {
+    width: auto;
+    max-width: 50%;
+  }
+  .pp__hint .co {
+    font-size: clamp(1rem, min(8cqi, 13cqh), 4rem);
   }
 }
