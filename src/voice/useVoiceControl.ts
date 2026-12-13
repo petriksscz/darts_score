@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { type Dart, dartLabel, isDouble } from '../domain/darts';
 import { type ParseContext, type VoiceCommand, pickCommand } from './commands';
+import { sumStatus } from './dartSum';
+import { dartsTotal } from './dartWords';
 import { DictationRecognizer, inClaudeArtifact, loadClaudeDictation } from './claudeDictation';
 import {
   type Alternative,
@@ -23,11 +26,26 @@ export interface VoiceResult {
   label: string;
 }
 
+export type EmittedCommand = Exclude<VoiceCommand, { type: 'unknown' } | { type: 'dart-list' }>;
+
 interface Options {
-  /** Vrací aktuální kontext parsování (čte se v okamžiku promluvy, ne při renderu). */
-  getContext: () => Omit<ParseContext, 'requireWakeWord'>;
-  onCommand: (cmd: Exclude<VoiceCommand, { type: 'unknown' }>, utteranceId: string) => void;
+  /** Vrací aktuální kontext (čte se v okamžiku promluvy, ne při renderu). */
+  getContext: () => { awaitingCheckoutDarts: boolean; remaining: number | null };
+  onCommand: (cmd: EmittedCommand, utteranceId: string) => void;
 }
+
+/** Jak dlouho po poslední nadiktované šipce čekat na další (pak se zapíše součet). */
+export const DART_SUM_PAUSE_MS = 2500;
+
+/** "T14", "17", "Bull", "25", "0" */
+export function spokenDart(d: Dart): string {
+  if (d.segment === 0) return '0';
+  if (d.multiplier === 1) return String(d.segment);
+  return dartLabel(d);
+}
+
+export const formatDartSum = (darts: readonly Dart[]) =>
+  darts.length === 0 ? '…' : `${darts.map(spokenDart).join(' + ')} = ${dartsTotal(darts)}`;
 
 function labelFor(cmd: VoiceCommand): string {
   switch (cmd.type) {
@@ -38,6 +56,7 @@ function labelFor(cmd: VoiceCommand): string {
     case 'confirm': return 'ANO';
     case 'cancel': return 'ZRUŠIT';
     case 'darts': return `${cmd.darts} šipky`;
+    case 'dart-list': return formatDartSum(cmd.darts);
     case 'unknown':
       return cmd.reason === 'no-wake-word' ? 'chybí „zapiš“' : cmd.reason === 'out-of-range' ? 'mimo 0–180' : 'nerozumím';
   }
@@ -53,6 +72,10 @@ export function useVoiceControl({ getContext, onCommand }: Options) {
   const [error, setError] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<VoiceResult | null>(null);
   const [continuousOn, setContinuousOn] = useState(false);
+  /** Rozpracovaný součet šipek ("spočítej …"), null = nesčítá se. */
+  const [collecting, setCollecting] = useState<Dart[] | null>(null);
+  const collectRef = useRef<{ darts: Dart[]; id: string } | null>(null);
+  const collectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -82,17 +105,65 @@ export function useVoiceControl({ getContext, onCommand }: Options) {
         }
       },
       onUtterance: (alts: Alternative[], id: string) => {
+        const base = handlers.current.getContext();
         const ctx: ParseContext = {
-          ...handlers.current.getContext(),
+          awaitingCheckoutDarts: base.awaitingCheckoutDarts,
+          collectingDarts: collectRef.current !== null,
           requireWakeWord: modeRef.current === 'continuous',
         };
         const { command, transcript } = pickCommand(alts, ctx);
-        const accepted = command.type !== 'unknown';
-        setLastResult({ id: ++seq.current, transcript, accepted, label: labelFor(command) });
+        const show = (label: string, accepted: boolean) =>
+          setLastResult({ id: ++seq.current, transcript, accepted, label });
+
+        if (command.type === 'dart-list') {
+          const darts = [...(collectRef.current?.darts ?? []), ...command.darts];
+          if (darts.length > 3) {
+            clearCollect();
+            return show('víc než 3 šipky – nezapsáno', false);
+          }
+          show(formatDartSum(darts), true);
+          const status = sumStatus(darts, base.remaining);
+          if (status === 'wait') {
+            collectRef.current = { darts, id };
+            setCollecting(darts);
+            if (collectTimer.current) clearTimeout(collectTimer.current);
+            collectTimer.current = setTimeout(flushCollect, DART_SUM_PAUSE_MS);
+          } else {
+            collectRef.current = { darts, id };
+            flushCollect();
+          }
+          return;
+        }
+
+        // Cokoli jiného rozpracovaný součet zruší (nic se nezapíše).
+        if (collectRef.current) {
+          clearCollect();
+          if (command.type === 'undo' || command.type === 'cancel') return show('součet zrušen', true);
+        }
+        show(labelFor(command), command.type !== 'unknown');
         if (command.type !== 'unknown') handlers.current.onCommand(command, id);
       },
     };
   }
+  function clearCollect() {
+    if (collectTimer.current) clearTimeout(collectTimer.current);
+    collectTimer.current = null;
+    collectRef.current = null;
+    setCollecting(null);
+  }
+
+  /** Zapíše rozpracovaný součet jako jednu návštěvu (jedna transakce, id poslední promluvy). */
+  function flushCollect() {
+    const c = collectRef.current;
+    clearCollect();
+    if (!c || c.darts.length === 0) return;
+    const last = c.darts[c.darts.length - 1];
+    handlers.current.onCommand(
+      { type: 'score', points: dartsTotal(c.darts), darts: c.darts.length, endsOnDouble: isDouble(last) },
+      `${c.id}:sum`,
+    );
+  }
+
   const restarting = useRef(false);
   if (!recRef.current && !artifact) {
     const rec = new SpeechRecognizer(callbacks.current);
@@ -153,7 +224,12 @@ export function useVoiceControl({ getContext, onCommand }: Options) {
 
   const cancel = useCallback(() => recRef.current?.abort(), []);
 
+  useEffect(() => () => {
+    if (collectTimer.current) clearTimeout(collectTimer.current);
+  }, []);
+
   return {
+    collecting,
     artifact,
     supported,
     mode,

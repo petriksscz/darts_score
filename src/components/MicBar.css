@@ -126,3 +126,20 @@
     display: none;
   }
 }
+
+.mic__sum {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+}
+
+.mic__sum b {
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .mic__sum {
+    align-items: center;
+  }
+}

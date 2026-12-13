@@ -105,3 +105,87 @@ describe('hlasové příkazy', () => {
     expect(r.command.type).toBe('unknown');
   });
 });
+
+import { dartLabel } from '../domain/darts';
+import { dartsTotal, parseDartTokens } from './dartWords';
+import { sumStatus } from './dartSum';
+import { normalize } from './czechNumbers';
+
+const darts = (t: string) => {
+  const d = parseDartTokens(normalize(t).split(' ').filter(Boolean));
+  return d && d.map(dartLabel).join(' ');
+};
+const cmd = (t: string, ctx = PTT) => parseVoiceCommand(t, ctx);
+const total = (t: string, ctx = PTT) => {
+  const c = cmd(t, ctx);
+  return c.type === 'dart-list' ? dartsTotal(c.darts) : c.type;
+};
+
+describe('jednotlivé šipky', () => {
+  it.each([
+    ['triple čtrnáct sedmnáct pět', 'T14 S17 S5'],
+    ['T14 17 5', 'T14 S17 S5'],
+    ['t 14, 17 a 5', 'T14 S17 S5'],
+    ['double dvacet', 'D20'],
+    ['bull', 'Bull'],
+    ['single bull', '25'],
+    ['pětadvacet', '25'],
+    ['dvacet pět', 'S20 S5'],
+    ['trojitá dvacítka, jednička, pětka', 'T20 S1 S5'],
+    ['tripl 19 vedle D16', 'T19 S0 D16'],
+    ['dvojitá šestnáctka', 'D16'],
+  ])('"%s" → %s', (t, out) => expect(darts(t)).toBe(out));
+
+  it.each(['triple', 'triple 25', 'double 21', 'triple nula', '20 20 20 20', 'dvacet a ahoj', 'treble bull'])('odmítne "%s"', (t) =>
+    expect(darts(t)).toBeNull(),
+  );
+});
+
+describe('sčítání hlasem', () => {
+  it('"spočítej" + 1–3 šipky', () => {
+    expect(total('spočítej triple čtrnáct sedmnáct pět')).toBe(64);
+    expect(total('sečti T20 T20 20')).toBe(140);
+    expect(total('spočítej 20 1')).toBe(21);
+    expect(cmd('spočítej')).toEqual({ type: 'dart-list', darts: [] });
+  });
+
+  it('s double/triple/bull i bez "spočítej", samotné číslo zůstává součtem', () => {
+    expect(total('triple dvacet pět jedna')).toBe(66);
+    expect(total('T19 D12')).toBe(81);
+    expect(cmd('dvacet pět')).toEqual({ type: 'score', points: 25 });
+    expect(cmd('65')).toEqual({ type: 'score', points: 65 });
+  });
+
+  it('během sčítání jsou čísla jednotlivé šipky (bez klíčového slova)', () => {
+    const collecting = { requireWakeWord: true, awaitingCheckoutDarts: false, collectingDarts: true };
+    expect(total('sedmnáct', collecting)).toBe(17);
+    expect(total('nic', collecting)).toBe(0);
+    expect(cmd('zpět', collecting)).toEqual({ type: 'undo' });
+  });
+
+  it('stálý poslech: "spočítej" funguje i bez "zapiš", jiné věty ne', () => {
+    expect(total('spočítej T20 1 5', OPEN_MIC)).toBe(66);
+    expect(cmd('T20 1 5', OPEN_MIC).type).toBe('unknown');
+  });
+
+  it('ignoruje slova, která nesouvisí se šipkami', () => {
+    for (const t of ['spočítej mi to', 'triple a pivo', 'ano', 'ne', 'double prosím'])
+      expect(cmd(t).type, t).toBe('unknown');
+  });
+
+  it('kdy je součet hotový', () => {
+    const p = (t: string) => parseDartTokens(normalize(t).split(' '))!;
+    expect(sumStatus(p('T20 T20'), 501)).toBe('wait');
+    expect(sumStatus(p('T20 T20 20'), 501)).toBe('complete');
+    expect(sumStatus(p('T19 D12'), 81)).toBe('checkout');
+    expect(sumStatus(p('bull'), 50)).toBe('checkout');
+    expect(sumStatus(p('T19 12'), 81)).toBe('wait');
+  });
+
+  it('bust při sčítání', () => {
+    const p = (t: string) => parseDartTokens(normalize(t).split(' '))!;
+    expect(sumStatus(p('T20'), 40)).toBe('bust');
+    expect(sumStatus(p('20 19'), 40)).toBe('bust'); // zbude 1
+    expect(sumStatus(p('20 20'), 40)).toBe('bust'); // nula bez doublu
+  });
+});

@@ -60,10 +60,16 @@ src/
 | Řeknete | Výsledek |
 |---|---|
 | „65“, „šedesát pět“, „pětašedesát“, „sto čtyřicet“ | zápis náhozu |
+| „spočítej triple čtrnáct, sedmnáct, pět“ | sečte jednotlivé šipky (T14 + 17 + 5 = 64) |
+| „T20 T20 D20“, „triple dvacet, pět, jedna“ | s double/triple/bull se sčítá i bez „spočítej“ |
 | „nula“, „nic“ | 0 bodů |
 | „konec“ (+ „jedna / dvě / tři“) | zavření legu (ověří se legálnost) |
 | „přes“, „bust“ | bust |
 | „zpět“ | vrátit poslední zápis |
+
+Sčítání šipek: každé číslo = jedna šipka, „bull“ = 50, „single bull“ / „pětadvacet“ = 25, „vedle“ = 0.
+Po 3. šipce se součet zapíše hned, po 1–2 šipkách po 2,5 s ticha. Zavření doublem nebo bust se zapíše okamžitě
+bez dotazu na počet šipek.
 
 Režimy mikrofonu:
 * **Držet (doporučeno)** – push-to-talk tlačítkem nebo mezerníkem. Mimo stisk aplikace neposlouchá.

@@ -1,4 +1,6 @@
+import type { Dart } from '../domain/darts';
 import { normalize, parseCzechNumberTokens } from './czechNumbers';
+import { isMultiplierWord, parseDartTokens } from './dartWords';
 
 /**
  * Interpretace rozpoznané věty na herní příkaz.
@@ -8,16 +10,23 @@ import { normalize, parseCzechNumberTokens } from './czechNumbers';
  *  2. Číslo musí být 0–180 (validitu součtu dál kontroluje engine).
  *  3. V režimu stálého poslechu je navíc povinné klíčové slovo ("zapiš 65", "skóre 65").
  *  4. Nejednoznačná promluva = 'unknown' → skóre se nemění.
+ *  5. Reaguje jen na čísla 0–180, double/triple/single/bull a pevná slova příkazů.
+ *
+ * Sčítání šipek: "spočítej T14 17 5" → součet 64. Popis s double/triple/bull
+ * ("triple dvacet, pět, jedna") se sčítá i bez slova "spočítej".
  */
 
 export type VoiceCommand =
-  | { type: 'score'; points: number }
+  /** `darts`/`endsOnDouble` známe, když hráč nadiktoval jednotlivé šipky. */
+  | { type: 'score'; points: number; darts?: number; endsOnDouble?: boolean }
   | { type: 'checkout'; darts?: number }
   | { type: 'bust' }
   | { type: 'undo' }
   | { type: 'confirm' }
   | { type: 'cancel' }
   | { type: 'darts'; darts: number }
+  /** Jednotlivé šipky k sečtení (0–3; prázdné = "spočítej" a šipky přijdou hned potom). */
+  | { type: 'dart-list'; darts: Dart[] }
   | { type: 'unknown'; reason: 'empty' | 'no-wake-word' | 'not-a-command' | 'out-of-range' };
 
 export interface ParseContext {
@@ -25,7 +34,11 @@ export interface ParseContext {
   requireWakeWord: boolean;
   /** Probíhá dialog potvrzení checkoutu – očekáváme počet šipek / potvrzení. */
   awaitingCheckoutDarts: boolean;
+  /** Probíhá sčítání šipek – čísla se berou jako jednotlivé šipky, klíčové slovo není třeba. */
+  collectingDarts?: boolean;
 }
+
+export const SUM_WORDS = new Set(['spocitej', 'spocitat', 'spoctej', 'secti', 'sectit', 'soucet', 'secist']);
 
 export const WAKE_WORDS = ['zapis', 'skore', 'body', 'zapsat'];
 
@@ -49,12 +62,16 @@ const PHRASES: Array<[string[], VoiceCommand]> = [
   [['prehozeno'], { type: 'bust' }],
   [['nic'], { type: 'score', points: 0 }],
   [['maximum'], { type: 'score', points: 180 }],
+  [['zrusit'], { type: 'cancel' }],
+  [['storno'], { type: 'cancel' }],
+];
+
+/** Slova platná jen v dialogu zavření legu (jinak by "ano"/"ne" z hovoru něco dělala). */
+const DIALOG_PHRASES: Array<[string[], VoiceCommand]> = [
   [['ano'], { type: 'confirm' }],
   [['potvrdit'], { type: 'confirm' }],
   [['potvrzuji'], { type: 'confirm' }],
   [['ne'], { type: 'cancel' }],
-  [['zrusit'], { type: 'cancel' }],
-  [['storno'], { type: 'cancel' }],
 ];
 
 const DARTS_FORMS: Record<string, number> = {
@@ -80,7 +97,15 @@ export function parseVoiceCommand(transcript: string, ctx: ParseContext): VoiceC
 
   const hasWake = WAKE_WORDS.includes(tokens[0]);
   if (hasWake) tokens = tokens.slice(1);
-  else if (ctx.requireWakeWord && !ctx.awaitingCheckoutDarts) return { type: 'unknown', reason: 'no-wake-word' };
+  const sumWord = tokens.length > 0 && SUM_WORDS.has(tokens[0]);
+  if (!hasWake && !sumWord && ctx.requireWakeWord && !ctx.awaitingCheckoutDarts && !ctx.collectingDarts)
+    return { type: 'unknown', reason: 'no-wake-word' };
+
+  // "spočítej …" → jednotlivé šipky
+  if (sumWord) {
+    const darts = parseDartTokens(tokens.slice(1));
+    return darts ? { type: 'dart-list', darts } : { type: 'unknown', reason: 'not-a-command' };
+  }
 
   // Odstranit koncové "bodů".
   while (tokens.length > 1 && FILLER.has(tokens[tokens.length - 1])) tokens = tokens.slice(0, -1);
@@ -92,7 +117,19 @@ export function parseVoiceCommand(transcript: string, ctx: ParseContext): VoiceC
     if (d !== null) return { type: 'darts', darts: d };
   }
 
+  // Během sčítání je každé číslo jedna šipka ("sedmnáct" = S17).
+  if (ctx.collectingDarts) {
+    const darts = parseDartTokens(tokens);
+    if (darts && darts.length > 0) return { type: 'dart-list', darts };
+  }
   for (const [phrase, cmd] of PHRASES) if (eq(tokens, phrase)) return cmd;
+  if (ctx.awaitingCheckoutDarts) for (const [phrase, cmd] of DIALOG_PHRASES) if (eq(tokens, phrase)) return cmd;
+
+  // Popis se slovy double/triple/bull se sčítá i bez "spočítej": "triple dvacet pět jedna".
+  if (tokens.some(isMultiplierWord)) {
+    const darts = parseDartTokens(tokens);
+    if (darts && darts.length > 0) return { type: 'dart-list', darts };
+  }
 
   // "konec dvěma šipkami" / "konec 2"
   if (tokens[0] === 'konec' || tokens[0] === 'checkout') {

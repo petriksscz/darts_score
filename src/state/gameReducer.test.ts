@@ -61,4 +61,27 @@ describe('aplikační reducer', () => {
     expect(s.events).toHaveLength(0);
     expect(s.config!.firstThrower).toBe(1);
   });
+
+  it('nadiktované šipky končící doublem zavřou leg bez dotazu', () => {
+    let s = run([start, score(180), score(0), score(180), score(0)]); // A 141
+    s = appReducer(s, { type: 'command', command: { type: 'score', points: 141, darts: 3, endsOnDouble: true }, source: 'voice', commandId: 'v1' });
+    expect(s.pendingCheckout).toBeNull();
+    expect(replay(s.config!, s.events).legsWonTotal).toEqual([1, 0]);
+  });
+
+  it('nadiktované šipky na nulu bez doublu = bust', () => {
+    let s = run([start, score(180), score(0), score(180), score(0)]); // A 141
+    s = appReducer(s, { type: 'command', command: { type: 'score', points: 141, darts: 3, endsOnDouble: false }, source: 'voice', commandId: 'v2' });
+    const m = replay(s.config!, s.events);
+    expect(m.legs[0].visits.at(-1)!.outcome).toBe('bust');
+    expect(m.legs[0].remaining[0]).toBe(141);
+  });
+
+  it('zavření 1 šipkou se započítá jako 1 šipka', () => {
+    let s = run([start, score(180), score(0), score(180), score(0), score(101), score(0)]); // A 40
+    s = appReducer(s, { type: 'command', command: { type: 'score', points: 40, darts: 1, endsOnDouble: true }, source: 'voice', commandId: 'v3' });
+    const m = replay(s.config!, s.events);
+    expect(m.legs[0].visits.at(-1)!.darts).toBe(1);
+    expect(m.legs[0].winner).toBe(0);
+  });
 });

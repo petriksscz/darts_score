@@ -12,7 +12,7 @@ import { other } from '../domain/types';
  */
 
 export type GameCommand =
-  | { type: 'score'; points: number }
+  | { type: 'score'; points: number; darts?: number; endsOnDouble?: boolean }
   | { type: 'checkout'; darts?: number }
   | { type: 'darts'; darts: number }
   | { type: 'bust' }
@@ -158,7 +158,15 @@ function handleCommand(s: AppState, cmd: GameCommand, source: InputSource): AppS
   switch (cmd.type) {
     case 'score': {
       const res = validateVisit(match, { kind: 'score', points: cmd.points });
-      if (!res.ok && res.error === 'CHECKOUT_NEEDS_CONFIRMATION') return openCheckout(s, player, remaining, source);
+      if (!res.ok && res.error === 'CHECKOUT_NEEDS_CONFIRMATION') {
+        // Šipky nadiktované jednotlivě: víme, zda poslední byl double → bez dotazu.
+        if (cmd.darts !== undefined) {
+          return cmd.endsOnDouble
+            ? commit(s, match, { kind: 'checkout', darts: cmd.darts }, source)
+            : commit(s, match, { kind: 'bust', declared: cmd.points }, source);
+        }
+        return openCheckout(s, player, remaining, source);
+      }
       return commit(s, match, { kind: 'score', points: cmd.points }, source);
     }
     case 'checkout': {

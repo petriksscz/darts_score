@@ -1,4 +1,4 @@
-import type { VoiceControl } from '../voice/useVoiceControl';
+import { type VoiceControl, formatDartSum } from '../voice/useVoiceControl';
 import './MicBar.css';
 
 const MicIcon = () => (
@@ -10,7 +10,7 @@ const MicIcon = () => (
 
 /** Velké tlačítko mikrofonu přes celou šířku + co aplikace slyšela. */
 export function MicBar({ voice, disabled, onManual }: { voice: VoiceControl; disabled: boolean; onManual: () => void }) {
-  const { mode, listening, interim, lastResult, error, supported, continuousOn, artifact } = voice;
+  const { mode, listening, interim, lastResult, error, supported, continuousOn, artifact, collecting } = voice;
   const on = mode === 'continuous' ? continuousOn : listening;
 
   if (!supported && !artifact) {
@@ -68,7 +68,12 @@ export function MicBar({ voice, disabled, onManual }: { voice: VoiceControl; dis
         </span>
         <span className="mic__title">{title}</span>
         <span className="mic__heard" aria-live="polite">
-          {listening && interim ? (
+          {collecting ? (
+            <span className="mic__sum">
+              <small>{collecting.length < 3 ? `sčítám – můžete říct ${collecting.length + 1}. šipku` : 'sčítám'}</small>
+              <b className="num">{formatDartSum(collecting)}</b>
+            </span>
+          ) : listening && interim ? (
             <span className="mic__interim">„{interim}“</span>
           ) : lastResult ? (
             <span className={lastResult.accepted ? 'mic__ok' : 'mic__bad'}>

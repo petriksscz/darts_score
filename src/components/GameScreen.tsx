@@ -34,9 +34,11 @@ export function GameScreen({ state, match, dispatch }: Props) {
   // Hlas čte aktuální stav přes ref (promluva může dorazit kdykoli).
   const pendingRef = useRef(state.pendingCheckout);
   pendingRef.current = state.pendingCheckout;
+  const remainingRef = useRef<number | null>(null);
+  remainingRef.current = match.currentPlayer !== null ? currentLeg(match).remaining[match.currentPlayer] : null;
 
   const voice = useVoiceControl({
-    getContext: () => ({ awaitingCheckoutDarts: pendingRef.current !== null }),
+    getContext: () => ({ awaitingCheckoutDarts: pendingRef.current !== null, remaining: remainingRef.current }),
     onCommand: (command, utteranceId) => dispatch({ type: 'command', command, source: 'voice', commandId: utteranceId }),
   });
 
