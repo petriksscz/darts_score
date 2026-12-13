@@ -1,0 +1,138 @@
+.setup {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2540 0%, var(--bg) 60%);
+}
+
+.setup__card {
+  width: min(560px, 100%);
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.setup__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.setup__head h1 {
+  margin: 0;
+  font-family: var(--font-num);
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.setup__head p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+}
+
+.setup__logo {
+  font-size: 2.6rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.setup fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0;
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.setup legend {
+  padding: 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field > span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.field__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem;
+}
+
+.field input,
+.field select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 0.8rem;
+  font-size: 1.05rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip--on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.seg,
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.setup__summary {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.setup__start {
+  min-height: 60px;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.setup__resume {
+  min-height: 52px;
+}

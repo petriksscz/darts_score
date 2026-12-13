@@ -1,0 +1,50 @@
+.fb {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.3rem 0.4rem 0.3rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.fb__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fb--empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.fb--ok {
+  border-color: #1d4d2e;
+  background: #0b1a11;
+}
+
+.fb--bust,
+.fb--error {
+  border-color: #6b1d22;
+  background: #210c0e;
+  color: #ffb4b4;
+}
+
+.fb--leg,
+.fb--match {
+  border-color: var(--accent);
+  background: #221d05;
+  color: var(--accent);
+}
+
+.fb--undo,
+.fb--info {
+  border-color: #23406e;
+  background: #0b1527;
+}
+
+.fb__undo {
+  min-height: 40px;
+}

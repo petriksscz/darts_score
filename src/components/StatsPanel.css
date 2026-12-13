@@ -1,0 +1,71 @@
+.modal--wide {
+  width: min(720px, 100%);
+}
+
+.st {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.st th,
+.st td {
+  padding: 0.45rem 0.4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.st thead th {
+  font-family: var(--font-num);
+  font-size: 1.1rem;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.st tbody th {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.st tbody td {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.st__foot {
+  font-size: 0.9rem !important;
+  color: var(--muted);
+  font-weight: 400 !important;
+}
+
+.st__note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.st--hist td {
+  font-size: 1rem;
+}
+
+.st__rem {
+  color: var(--muted);
+  font-weight: 400 !important;
+}
+
+.st .is-co {
+  color: var(--green);
+}
+
+.hist {
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.4rem 0.6rem;
+}
+
+.hist summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.2rem 0;
+}

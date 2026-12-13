@@ -1,0 +1,74 @@
+.game {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom))
+    max(0.6rem, env(safe-area-inset-left));
+}
+
+.game__board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.game__controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+.game__card {
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+
+/* Tablet / notebook: hlas vlevo, klávesnice vpravo */
+@media (min-width: 820px) {
+  .game__controls {
+    grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.2fr);
+    align-items: start;
+  }
+}
+
+/* Velká obrazovka na šířku: scoreboard vlevo, ovládání vpravo */
+@media (min-width: 1280px) and (min-aspect-ratio: 16/10) {
+  .game {
+    grid-template-columns: 1fr 440px;
+    grid-template-areas:
+      'head head'
+      'board controls'
+      'feedback controls';
+    align-items: start;
+  }
+  .game > .mh {
+    grid-area: head;
+  }
+  .game__board {
+    grid-area: board;
+  }
+  .game > .fb {
+    grid-area: feedback;
+  }
+  .game__controls {
+    grid-area: controls;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .game {
+    gap: 0.45rem;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .game__board {
+    gap: 0.4rem;
+  }
+  .game__card {
+    padding: 0.55rem;
+  }
+}

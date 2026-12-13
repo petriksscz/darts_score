@@ -1,0 +1,176 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isFinishable } from '../domain/checkout';
+import { currentLeg } from '../domain/match';
+import { computePlayerStats } from '../domain/stats';
+import type { MatchState, PlayerIndex } from '../domain/types';
+import type { AppAction, AppState, GameCommand } from '../state/gameReducer';
+import { useVoiceControl } from '../voice/useVoiceControl';
+import { CheckoutDialog } from './CheckoutDialog';
+import { FeedbackBar } from './FeedbackBar';
+import { ManualInput } from './ManualInput';
+import { MatchHeader } from './MatchHeader';
+import { PlayerPanel } from './PlayerPanel';
+import { StatsPanel } from './StatsPanel';
+import { VoicePanel } from './VoicePanel';
+import { WinnerOverlay } from './WinnerOverlay';
+import './GameScreen.css';
+
+interface Props {
+  state: AppState;
+  match: MatchState;
+  dispatch: (a: AppAction) => void;
+}
+
+export function GameScreen({ state, match, dispatch }: Props) {
+  const [typed, setTyped] = useState('');
+  const [showStats, setShowStats] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+
+  const manual = useCallback((command: GameCommand) => dispatch({ type: 'command', command, source: 'manual' }), [dispatch]);
+
+  // Hlas čte aktuální stav přes ref (promluva může dorazit kdykoli).
+  const pendingRef = useRef(state.pendingCheckout);
+  pendingRef.current = state.pendingCheckout;
+
+  const voice = useVoiceControl({
+    getContext: () => ({ awaitingCheckoutDarts: pendingRef.current !== null }),
+    onCommand: (command, utteranceId) => dispatch({ type: 'command', command, source: 'voice', commandId: utteranceId }),
+  });
+
+  const leg = currentLeg(match);
+  const active = match.currentPlayer;
+  const over = match.winner !== null;
+  const remaining = active !== null ? leg.remaining[active] : 0;
+
+  // Klávesové zkratky: čísla, Enter, Backspace, Z = zpět, mezerník = push-to-talk.
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+  const typedRef = useRef(typed);
+  typedRef.current = typed;
+  useEffect(() => {
+    const isField = (t: EventTarget | null) => t instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+    const down = (e: KeyboardEvent) => {
+      if (isField(e.target) || e.metaKey || e.altKey) return;
+      if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        manual({ type: 'undo' });
+        return;
+      }
+      if (e.ctrlKey) return;
+      if (e.code === 'Space' && voiceRef.current.mode === 'ptt') {
+        e.preventDefault();
+        if (!e.repeat) voiceRef.current.pressStart();
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        const next = (typedRef.current + e.key).replace(/^0+(?=\d)/, '');
+        if (+next <= 180) setTyped(next);
+      } else if (e.key === 'Backspace') setTyped((t) => t.slice(0, -1));
+      else if (e.key === 'Escape') {
+        setTyped('');
+        manual({ type: 'cancel' });
+      } else if (e.key === 'Enter' && typedRef.current !== '' && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        manual({ type: 'score', points: parseInt(typedRef.current, 10) });
+        setTyped('');
+      } else if (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'u') manual({ type: 'undo' });
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && voiceRef.current.mode === 'ptt') voiceRef.current.pressEnd();
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, [manual]);
+
+  const panel = (i: PlayerIndex) => (
+    <PlayerPanel
+      index={i}
+      name={match.config.players[i]}
+      leg={leg}
+      active={active === i}
+      isWinner={match.winner === i}
+      format={match.config.format}
+      setsWon={match.setsWon[i]}
+      legsWonInSet={match.config.format.kind === 'sets' ? match.legsWonInSet[i] : match.legsWonTotal[i]}
+      stats={computePlayerStats(match, i)}
+    />
+  );
+
+  return (
+    <div className="game">
+      <MatchHeader match={match} onStats={() => setShowStats(true)} onMenu={() => setConfirmExit(true)} />
+
+      <section className="game__board" aria-label="Scoreboard">
+        {panel(0)}
+        {panel(1)}
+      </section>
+
+      <FeedbackBar feedback={state.feedback} onUndo={() => manual({ type: 'undo' })} />
+
+      <section className="game__controls">
+        <div className="game__card">
+          <VoicePanel voice={voice} disabled={over} />
+        </div>
+        <div className="game__card">
+          <ManualInput
+            disabled={over}
+            value={typed}
+            onChange={setTyped}
+            onSubmit={(points) => manual({ type: 'score', points })}
+            onUndo={() => manual({ type: 'undo' })}
+            onBust={() => manual({ type: 'bust' })}
+            onCheckout={() => manual({ type: 'checkout' })}
+            canCheckout={!over && isFinishable(remaining)}
+          />
+        </div>
+      </section>
+
+      {state.pendingCheckout && (
+        <CheckoutDialog
+          pending={state.pendingCheckout}
+          playerName={match.config.players[state.pendingCheckout.player]}
+          onDarts={(darts) => manual({ type: 'darts', darts })}
+          onBust={() => manual({ type: 'bust' })}
+          onCancel={() => manual({ type: 'cancel' })}
+        />
+      )}
+
+      {showStats && <StatsPanel match={match} onClose={() => setShowStats(false)} />}
+
+      <WinnerOverlay
+        match={match}
+        onRematch={() => dispatch({ type: 'rematch' })}
+        onNew={() => dispatch({ type: 'exit' })}
+        onUndo={() => manual({ type: 'undo' })}
+      />
+
+      {confirmExit && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal">
+            <h2>Ukončit zápas?</h2>
+            <p style={{ color: 'var(--muted)' }}>Rozehraný zápas bude smazán.</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+              <button className="btn" onClick={() => setConfirmExit(false)} autoFocus>
+                Pokračovat ve hře
+              </button>
+              <button
+                className="btn btn--red"
+                onClick={() => {
+                  setConfirmExit(false);
+                  voice.cancel();
+                  dispatch({ type: 'exit' });
+                }}
+              >
+                Ukončit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

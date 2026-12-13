@@ -1,0 +1,64 @@
+.mi {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mi__display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border-radius: 10px;
+  background: #05070b;
+  border: 1px solid var(--line);
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+.mi__placeholder {
+  color: #3a465d;
+  font-size: 1.6rem;
+}
+
+.mi__quick {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0.35rem;
+}
+
+.mi__quick .btn {
+  padding: 0;
+  font-size: 1.1rem;
+  min-height: 44px;
+}
+
+.mi__quick .btn.is-flash {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.mi__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.mi__pad .btn {
+  min-height: 56px;
+  font-size: 1.6rem;
+}
+
+.mi__actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+@media (max-width: 560px) {
+  .mi__quick {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .mi__pad .btn {
+    min-height: 50px;
+  }
+}

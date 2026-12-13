@@ -1,0 +1,62 @@
+.co {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: #0c1a12;
+  border: 1px solid #1d4d2e;
+  opacity: 0.75;
+}
+
+.co--active {
+  opacity: 1;
+  border-color: var(--green);
+}
+
+.co--setup {
+  background: #10141f;
+  border-color: var(--line);
+}
+
+.co__label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.co__darts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dart {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  padding: 0.15em 0.5em;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.dart--m3 {
+  color: #ffe37a;
+}
+
+.dart--finish {
+  background: var(--green);
+  border-color: var(--green);
+  color: #03140a;
+}
+
+.co__leave {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.co__leave b {
+  color: var(--text);
+}

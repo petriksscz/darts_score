@@ -1,0 +1,163 @@
+.vp {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.vp__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vp__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.vp__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #3a465d;
+}
+
+.vp__status.is-on {
+  color: #ff6b6b;
+}
+
+.vp__status.is-on .vp__dot {
+  background: var(--red);
+  box-shadow: 0 0 0 4px rgb(239 68 68 / 0.25);
+  animation: vp-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes vp-pulse {
+  50% {
+    box-shadow: 0 0 0 7px rgb(239 68 68 / 0.08);
+  }
+}
+
+.vp__modes {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vp__mode {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.vp__mode.is-on {
+  background: var(--panel-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.vp__mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 84px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1b2438, #121a2a);
+  border: 2px solid var(--line);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.vp__mic.is-on {
+  background: linear-gradient(180deg, #5a1418, #3b0d10);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.vp__mic-icon {
+  font-size: 1.6rem;
+}
+
+.vp__readout {
+  min-height: 2.4rem;
+  display: flex;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  background: #05070b;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.vp__readout b {
+  font-size: 1.5rem;
+}
+
+.vp__readout small {
+  color: var(--muted);
+}
+
+.vp__ok {
+  color: var(--green);
+}
+
+.vp__bad {
+  color: #ff9b9b;
+}
+
+.vp__interim {
+  color: #cbd5e1;
+  font-style: italic;
+}
+
+.vp__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.vp__error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #2a1012;
+  border: 1px solid #6b1d22;
+  color: #ffb4b4;
+  font-size: 0.85rem;
+}
+
+.vp__help {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.vp__help summary {
+  cursor: pointer;
+}
+
+.vp__help ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.vp__help b {
+  color: var(--text);
+}
