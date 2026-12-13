@@ -1,3 +1,4 @@
+import { isFinishable } from '../domain/checkout';
 import type { LegState, MatchFormat, PlayerIndex } from '../domain/types';
 import { type PlayerStats, formatAverage } from '../domain/stats';
 import { CheckoutHint } from './CheckoutHint';
@@ -43,7 +44,7 @@ export function PlayerPanel({ index, name, leg, active, isWinner, format, setsWo
         </div>
       </header>
 
-      <div className="pp__body">
+      <div className={`pp__body ${isFinishable(remaining) ? 'has-co' : ''}`}>
         <div className="pp__score num" aria-label={`Zbývá ${remaining}`}>
           {remaining}
         </div>
