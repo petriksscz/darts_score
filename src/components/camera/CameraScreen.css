@@ -3,17 +3,54 @@
   inset: 0;
   z-index: 40;
   background: #000;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
   color: var(--text);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.cam__video {
+@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+  .cam {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 30vw, 360px);
+  }
+}
+
+.cam__stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  touch-action: none;
+}
+
+.cam__stage.is-calibrating {
+  cursor: crosshair;
+}
+
+.cam__video,
+.cam__overlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.cam__video {
   object-fit: contain;
+  background: #000;
+}
+
+.cam__overlay {
+  pointer-events: none;
+}
+
+.cam__loupe {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 3px solid #ffd60a;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.7);
+  pointer-events: none;
   background: #000;
 }
 
@@ -33,39 +70,40 @@
   max-width: 32rem;
 }
 
-.cam__top,
-.cam__bottom {
-  position: relative;
-  z-index: 1;
-  background: rgba(6, 8, 13, 0.78);
-  backdrop-filter: blur(4px);
-  padding: 0.5rem max(0.6rem, env(safe-area-inset-right)) 0.5rem max(0.6rem, env(safe-area-inset-left));
+.cam__side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) 0.6rem;
+  background: #0a0e17;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  min-height: 0;
 }
 
-.cam__top {
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: max(0.5rem, env(safe-area-inset-top));
+.cam__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
 }
 
 .cam__players {
   display: flex;
-  justify-content: center;
-  gap: 1rem;
-  font-size: 1.4rem;
+  gap: 0.4rem;
+  font-size: 1.45rem;
   font-weight: 800;
-  min-width: 0;
 }
 
 .cam__pl {
-  white-space: nowrap;
-  padding: 0.1rem 0.6rem;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  border: 1px solid var(--line);
+  min-width: 0;
 }
 
 .cam__pl b {
@@ -73,23 +111,19 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
-  margin-right: 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cam__pl.is-active {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--accent-ink);
 }
 
 .cam__pl.is-active b {
   color: var(--accent-ink);
-}
-
-.cam__bottom {
-  grid-row: 3;
-  display: grid;
-  gap: 0.45rem;
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 .cam__pills {
@@ -103,7 +137,6 @@
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  white-space: nowrap;
 }
 
 .pill--ok {
@@ -116,20 +149,99 @@
   color: #fcd34d;
 }
 
+.pill--bad {
+  border-color: var(--red);
+  background: #3a1214;
+  color: #fecaca;
+  font-weight: 700;
+}
+
 .pill--off {
   color: var(--muted);
 }
 
+.cam__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cam__btns .btn {
+  flex: 1 1 auto;
+}
+
+.cam__msg {
+  margin: 0;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+}
+
+.cam__msg--ok {
+  background: #0d2a18;
+  color: #86efac;
+}
+
+.cam__msg--warn {
+  background: #2e2208;
+  color: #fcd34d;
+}
+
+.cam__msg--bad {
+  background: #3a1214;
+  color: #fecaca;
+}
+
+.cam__cal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.calg {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.calg svg {
+  flex: none;
+}
+
+.calg p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
 .cam__visit {
+  margin-top: auto;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.5rem 0.8rem;
   flex-wrap: wrap;
 }
 
 .cam__note {
   flex: 1;
   color: var(--muted);
-  font-size: 0.85rem;
-  min-width: 12rem;
+  font-size: 0.82rem;
+  min-width: 10rem;
+}
+
+/* telefon na výšku: panel pod obrazem, kompaktnější */
+@media (orientation: portrait), (max-aspect-ratio: 4/3) {
+  .cam__side {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    max-height: 48dvh;
+    padding-left: max(0.6rem, env(safe-area-inset-left));
+  }
+}
+
+.calg__pre {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
 }

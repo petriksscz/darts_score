@@ -1,6 +1,6 @@
 # Kamerové rozpoznávání šipek – analýza a plán
 
-Stav: **Fáze 1 hotová (kamera a živý obraz), geometrické jádro hotové a otestované.**
+Stav: **Fáze 1 a 2 hotové** (kamera, kalibrace se zpřesněním podle obrazu, detekce posunu) – ověřeno na syntetických snímcích a v prohlížeči se syntetickým videem, **na skutečném terči zatím ne**.
 Rozpoznávání šipek zatím **není** implementované. Nic z následujícího textu netvrdí opak.
 
 ## 1. Současný projekt (výchozí stav)
@@ -67,17 +67,22 @@ snímek videa. Plné rozlišení se použije až pro upřesnění hrotu jedné n
 src/vision/                 čistá matematika a zpracování obrazu (bez DOM, testováno ve Vitestu)
   boardGeometry.ts          rozměry terče (mm), pořadí čísel, bod → Dart + vzdálenost k drátu   [HOTOVO]
   homography.ts             DLT homografie, aplikace, inverze                                    [HOTOVO]
-  calibration.ts            5 kalibračních bodů → homografie, uložení, kontrola posunu kamery    [fáze 2]
-  image.ts                  šedotón, rozmazání, rozdíl, práh, morfologie, komponenty             [fáze 3]
+  calibration.ts            5 bodů → homografie, kontrola (zrcadlo, chyba), uložení, posun kamery [HOTOVO]
+  refine.ts                 zpřesnění podle hran (kroužky triple/double + dráty výsečí), ICP     [HOTOVO]
+  image.ts                  šedotón, gradient, korelace a odhad posunu, uložení otisku            [HOTOVO, dál fáze 3]
   dartDetector.ts           stavový automat: klid → pohyb → ustálení → nová šipka → hrot          [fáze 3–5]
-  synthetic.ts              generátor testovacích snímků (perspektiva, šipky, světlo, šum)        [fáze 3]
+  synthetic.ts              generátor testovacích snímků (perspektiva, světlo, šum; šipky fáze 3) [HOTOVO]
 src/camera/
   useCamera.ts              stream, chyby, zastavení při skrytí, restart                          [HOTOVO]
   useWakeLock.ts            nezhasínat displej                                                     [HOTOVO]
+  frame.ts                  snímek z videa, otisk scény, přepočet obrazovka ↔ video              [HOTOVO]
+  useCalibration.ts         uložená kalibrace, přepočet na jiné rozlišení                          [HOTOVO]
+  useMoveMonitor.ts         každé 2 s kontrola posunu kamery                                       [HOTOVO]
   visionWorker.ts           Web Worker: snímek → detekce (mimo hlavní vlákno)                      [fáze 5]
 src/components/camera/
   CameraScreen.tsx          živý obraz, stav, skóre, návštěva, ovládání                            [HOTOVO, fáze 1]
-  CalibrationWizard.tsx     průvodce kalibrací                                                     [fáze 2]
+  CalibrationGuide.tsx      nákres + text kroku kalibrace (průvodce je v CameraScreen, s lupou)  [HOTOVO]
+  drawOverlay.ts            síť terče, body, nalezené hrany                                        [HOTOVO]
 tests/vision-fixtures/      vaše fotky + JSON anotace (kde je hrot, jaká hodnota) → report přesnosti [fáze 8]
 ```
 
@@ -108,7 +113,7 @@ tests/vision-fixtures/      vaše fotky + JSON anotace (kde je hrot, jaká hodno
 | Fáze | Obsah | Stav |
 |---|---|---|
 | 1 | Kamera, živý obraz, Wake Lock, zastavení při skrytí, chyby | **Hotovo** – ověřeno v desktopovém Chromiu s testovací kamerou; na telefonu zatím neověřeno |
-| 2 | Kalibrace: 5 bodů (Bull, vnější hrana D20, D6, D3, D11) → homografie → překryv sítě terče přes video, uložení, detekce posunu | Připraveno jádro (homografie + geometrie) |
+| 2 | Kalibrace: 5 bodů (Bull, vnější hrana D20, D6, D3, D11) s lupou → homografie → automatické zpřesnění podle hran → síť přes video, uložení, detekce posunu | **Hotovo** – syntetické testy (chyba < 1 mm i při ťuknutí 25 px vedle, šeru, šumu, silné perspektivě) a prohlížeč se syntetickým videem; skutečný terč neověřen |
 | 3 | Detekce jedné šipky (rozdíl snímků, hrot) + syntetické testy | Plánováno |
 | 4 | Hrot → bodová hodnota | **Jádro hotové a otestované** (`scoreAt`) |
 | 5 | Tři šipky v kole, vytažení šipek, oprava | Plánováno |
@@ -116,6 +121,15 @@ tests/vision-fixtures/      vaše fotky + JSON anotace (kde je hrot, jaká hodno
 | 7 | PWA (manifest, service worker, offline), optimalizace na šířku | Plánováno |
 | 8 | Testy přesnosti na vašich fotkách, report úspěšnosti | Čeká na fotky |
 | 9 | (volitelně) ML model hrotu natrénovaný na vašich datech | Až bude dataset |
+
+### Kalibrace – jak funguje a omezení
+* Uživatel ťukne 5 bodů (lupa ukazuje detail pod prstem). Zrcadlové pořadí (6 ↔ 11) a body mimo tvar terče se odmítnou.
+* Z 5 bodů nejde spolehlivě poznat jeden špatně ťuknutý bod (perspektiva chybu „spolkne“), proto
+  aplikace hned hledá v obraze skutečné hrany: 4 kruhové hrany (triple a double) na 60 paprscích a hranice výsečí
+  (černá ↔ krémová) a homografii proloží stovkami bodů. Ukáže, který bod byl ťuknut vedle.
+* Předpoklad: standardní barvy (červeno-zelené kroužky, černo-krémové výseče). Jiné barvy, silné odlesky nebo
+  terč částečně mimo záběr → zpřesnění se nepovede a zůstane ruční kalibrace (aplikace to řekne).
+* Prahy kontrastu a detekce posunu jsou výchozí odhady – doladím je na vašich fotkách.
 
 ## 7. Co budu potřebovat od vás
 
