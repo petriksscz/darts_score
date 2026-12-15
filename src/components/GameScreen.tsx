@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isFinishable } from '../domain/checkout';
+import { dartScore, isDouble } from '../domain/darts';
 import { currentLeg } from '../domain/match';
 import { computePlayerStats } from '../domain/stats';
 import type { MatchState, PlayerIndex } from '../domain/types';
@@ -30,6 +31,7 @@ export function GameScreen({ state, match, dispatch }: Props) {
   const [showHelp, setShowHelp] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
+  const cameraVisitSeq = useRef(0);
 
   const manual = useCallback((command: GameCommand) => dispatch({ type: 'command', command, source: 'manual' }), [dispatch]);
 
@@ -130,7 +132,25 @@ export function GameScreen({ state, match, dispatch }: Props) {
 
       <FeedbackBar feedback={state.feedback} onUndo={() => manual({ type: 'undo' })} typed={showManual ? '' : typed} />
 
-      {showCamera && <CameraScreen match={match} onClose={() => setShowCamera(false)} onManual={() => setShowManual(true)} />}
+      {showCamera && (
+        <CameraScreen
+          match={match}
+          onClose={() => setShowCamera(false)}
+          onManual={() => setShowManual(true)}
+          feedback={state.feedback}
+          onUndo={() => manual({ type: 'undo' })}
+          onCommitVisit={(darts) => {
+            const points = darts.reduce((a, d) => a + (d.segment === 0 ? 0 : dartScore(d)), 0);
+            const last = darts[darts.length - 1];
+            dispatch({
+              type: 'command',
+              command: { type: 'score', points, darts: darts.length, endsOnDouble: !!last && isDouble(last) },
+              source: 'camera',
+              commandId: `camera-visit-${++cameraVisitSeq.current}-${Date.now()}`,
+            });
+          }}
+        />
+      )}
 
       {showHelp && <HelpDialog voice={voice} onClose={() => setShowHelp(false)} />}
 

@@ -17,7 +17,7 @@ export interface MatchConfig {
 }
 
 export type VisitOutcome = 'scored' | 'bust' | 'checkout';
-export type InputSource = 'manual' | 'voice';
+export type InputSource = 'manual' | 'voice' | 'camera';
 
 /**
  * Jediný zdroj pravdy: neměnný záznam jedné návštěvy (transakce).

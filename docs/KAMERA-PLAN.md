@@ -1,6 +1,9 @@
 # Kamerové rozpoznávání šipek – analýza a plán
 
-Stav: **Fáze 1 a 2 hotové** (kamera, kalibrace se zpřesněním podle obrazu, detekce posunu) – ověřeno na syntetických snímcích a v prohlížeči se syntetickým videem, **na skutečném terči zatím ne**.
+Stav: **Fáze 1, 2 hotové, fáze 3–5 ve zkušební verzi** (kamera, kalibrace, rozpoznání až 3 šipek s ručním potvrzením zápisu) – ověřeno na syntetických snímcích a v prohlížeči se syntetickým videem, **na skutečném terči zatím ne**.
+
+Forma: **jen webová stránka** v mobilním prohlížeči (Chrome / Safari). Nic se neinstaluje,
+žádná PWA ani aplikace z obchodu – stačí otevřít adresu.
 Rozpoznávání šipek zatím **není** implementované. Nic z následujícího textu netvrdí opak.
 
 ## 1. Současný projekt (výchozí stav)
@@ -19,7 +22,7 @@ Kamera použije přesně tuto cestu.
 
 ## 2. Proveditelnost v mobilním prohlížeči (ověřeno k 12/2026)
 
-| Schopnost | Android Chrome | iOS Safari (prohlížeč) | iOS nainstalovaná PWA |
+| Schopnost | Android Chrome | iOS Safari (prohlížeč) | (pro srovnání) iOS ikona na ploše |
 |---|---|---|---|
 | `getUserMedia` zadní kamera (HTTPS) | ano | ano (`playsinline`, `muted`) | funguje, ale historicky nestabilní (zamrzání, opakované dotazy na povolení) – [WebKit 185448](https://bugs.webkit.org/show_bug.cgi?id=185448), [WebKit 275527](https://bugs.webkit.org/show_bug.cgi?id=275527) |
 | Screen Wake Lock (nezhasínat) | ano | ano (16.4+) | opraveno až v iOS 18.4 ([MDN](https://developer.mozilla.org/docs/Web/API/Screen_Wake_Lock_API)) |
@@ -29,8 +32,8 @@ Kamera použije přesně tuto cestu.
 Důsledky pro návrh:
 * Při skrytí stránky (zamčení, přepnutí aplikace) prohlížeč kameru zastaví. Aplikace to musí
   poznat, zastavit rozpoznávání a po návratu kameru znovu spustit. Během hry držíme Wake Lock.
-* Na iOS doporučuji spouštět kamerový režim v Safari, ne v nainstalované PWA, dokud se
-  na konkrétním iPhonu neověří, že PWA kameru nezamrazí.
+* Aplikace se spouští jako běžná stránka v prohlížeči (na iOS v Safari) – tím se vyhneme
+  chybám kamery v režimu „přidat na plochu“.
 * Vše běží lokálně, žádné snímky se neposílají na server.
 
 ## 3. Hlavní technický kompromis: kde stojí telefon
@@ -114,11 +117,11 @@ tests/vision-fixtures/      vaše fotky + JSON anotace (kde je hrot, jaká hodno
 |---|---|---|
 | 1 | Kamera, živý obraz, Wake Lock, zastavení při skrytí, chyby | **Hotovo** – ověřeno v desktopovém Chromiu s testovací kamerou; na telefonu zatím neověřeno |
 | 2 | Kalibrace: 5 bodů (Bull, vnější hrana D20, D6, D3, D11) s lupou → homografie → automatické zpřesnění podle hran → síť přes video, uložení, detekce posunu | **Hotovo** – syntetické testy (chyba < 1 mm i při ťuknutí 25 px vedle, šeru, šumu, silné perspektivě) a prohlížeč se syntetickým videem; skutečný terč neověřen |
-| 3 | Detekce jedné šipky (rozdíl snímků, hrot) + syntetické testy | Plánováno |
+| 3 | Detekce šipky (rozdíl snímků, stíny, hrot, model kamery) + syntetické testy | **Zkušební verze** – viz přesnost níže |
 | 4 | Hrot → bodová hodnota | **Jádro hotové a otestované** (`scoreAt`) |
-| 5 | Tři šipky v kole, vytažení šipek, oprava | Plánováno |
+| 5 | Tři šipky v kole, vytažení šipek, oprava | **Zkušební verze** – panel návštěvy, volba u nejistých, „Zapsat N“ ručně |
 | 6 | Automatický zápis do scoreboardu, výběr režimu Ruka/Hlas/Kamera | Plánováno |
-| 7 | PWA (manifest, service worker, offline), optimalizace na šířku | Plánováno |
+| 7 | Optimalizace pro mobil (výkon, Web Worker, rozložení na šířku) – **bez instalace, jen web** | Plánováno |
 | 8 | Testy přesnosti na vašich fotkách, report úspěšnosti | Čeká na fotky |
 | 9 | (volitelně) ML model hrotu natrénovaný na vašich datech | Až bude dataset |
 
@@ -130,6 +133,16 @@ tests/vision-fixtures/      vaše fotky + JSON anotace (kde je hrot, jaká hodno
 * Předpoklad: standardní barvy (červeno-zelené kroužky, černo-krémové výseče). Jiné barvy, silné odlesky nebo
   terč částečně mimo záběr → zpřesnění se nepovede a zůstane ruční kalibrace (aplikace to řekne).
 * Prahy kontrastu a detekce posunu jsou výchozí odhady – doladím je na vašich fotkách.
+
+### Rozpoznávání šipek – přesnost (syntetika, ne skutečný terč!)
+Test: 4 polohy telefonu (vpravo dole, vlevo dole, nad terčem, silně zboku), 3D šipky různých barev,
+stíny od lampy, šum kamery a komprese videa (4:2:0), 144 šipek na běh, 4 různé náhodné sady:
+* nalezeno 95–99 % šipek, správná hodnota 87–90 %, medián chyby hrotu 0,6–0,9 mm,
+* **tichá chyba** (špatná hodnota bez varování) 0–3,5 %; ostatní chyby jsou označené jako nejisté
+  („hrot u drátu“, „hrot u jiné šipky“, „hrot špatně vidět“, „nejasný tvar šipky“) a čekají na volbu,
+* výkon v prohlížeči: ~10 snímků/s, 4–12 ms na snímek (desktop; telefon neověřen).
+Hlavní slabiny: tenký ocelový hrot na krémovém poli (málo kontrastu), silně boční pohled, stíny.
+**Doporučení:** kruhové LED světlo kolem terče (odstraní stíny) a telefon co nejvíc zepředu/zdola.
 
 ## 7. Co budu potřebovat od vás
 

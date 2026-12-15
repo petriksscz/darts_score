@@ -245,3 +245,145 @@
   color: var(--muted);
   font-size: 0.82rem;
 }
+
+.cvp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+
+.cvp__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cvp__toggle {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.cvp__toggle.is-on {
+  border-color: var(--green);
+  color: #86efac;
+}
+
+.cvp__status {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cvp__perf {
+  opacity: 0.8;
+}
+
+.cvp__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cvp__slot {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #111827;
+}
+
+.cvp__slot--empty {
+  color: var(--muted);
+  display: block;
+}
+
+.cvp__slot.is-unsure {
+  border-color: #f59e0b;
+  background: #2e2208;
+}
+
+.cvp__idx {
+  color: var(--muted);
+}
+
+.cvp__val {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.cvp__pts {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.cvp__x {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+}
+
+.cvp__opts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cvp__opts small {
+  width: 100%;
+  color: #fcd34d;
+}
+
+.cvp__opt {
+  padding: 0.35rem 0.7rem;
+  font-weight: 700;
+}
+
+.cvp__total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+
+.cvp__total b {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.cvp__bust {
+  color: #fca5a5;
+  font-weight: 800;
+}
+
+.cvp__fin {
+  color: #86efac;
+  font-weight: 800;
+}
+
+.cam__fb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.cam__fb .btn {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+}

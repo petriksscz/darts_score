@@ -12,13 +12,22 @@ import { encodeGray } from '../../vision/image';
 import type { Pt } from '../../vision/homography';
 import { type RefineResult, refineCalibration } from '../../vision/refine';
 import { CalibrationGuide } from './CalibrationGuide';
-import { drawBoardGrid, drawEdges, drawHandles } from './drawOverlay';
+import { drawBoardGrid, drawDarts, drawEdges, drawHandles } from './drawOverlay';
+import { CameraVisitPanel, valueOf } from './CameraVisitPanel';
+import { useDartDetector } from '../../camera/useDartDetector';
+import type { Dart } from '../../domain/darts';
+import { MISS, labelOf } from '../../vision/scoreDart';
 import './CameraScreen.css';
 
 interface Props {
   match: MatchState;
   onClose: () => void;
   onManual: () => void;
+  /** Zapsat návštěvu rozpoznanou kamerou (jednotlivé šipky). */
+  onCommitVisit: (darts: Dart[]) => void;
+  /** Poslední hlášení hry (zápis, bust…) a vrácení zpět. */
+  feedback: { id: number; kind: string; text: string } | null;
+  onUndo: () => void;
 }
 
 const HANDLE_HIT = 32; // CSS px
@@ -32,7 +41,7 @@ const TAP_WARN_MM = 6;
  * Kamerový režim – fáze 1 + 2: živý obraz, kalibrace (5 bodů → homografie → zpřesnění podle hran), síť terče přes obraz,
  * hlídání posunu kamery. Rozpoznávání šipek zatím NENÍ – obrazovka nic nezapisuje do skóre.
  */
-export function CameraScreen({ match, onClose, onManual }: Props) {
+export function CameraScreen({ match, onClose, onManual, onCommitVisit, feedback, onUndo }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -56,6 +65,8 @@ export function CameraScreen({ match, onClose, onManual }: Props) {
   } | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const move = useMoveMonitor(videoRef, calib.active, live && !calibrating);
+  const [detectOn, setDetectOn] = useState(true);
+  const detect = useDartDetector(videoRef, calib.active, live && !calibrating && detectOn && move.verdict !== 'moved');
 
   const check = useMemo(() => (points.length === CALIBRATION_POINTS.length ? checkCalibration(points) : null), [points]);
 
@@ -110,7 +121,8 @@ export function CameraScreen({ match, onClose, onManual }: Props) {
     } else if (calib.active && showGrid) {
       drawBoardGrid(ctx, fit, calib.active.boardToImage, move.verdict === 'moved' ? '#f87171' : '#67e8f9', 0.75);
     }
-  }, [box, fit?.s, fit?.ox, fit?.oy, live, calibrating, check, refined, points, drag, calib.active, showGrid, move.verdict]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!calibrating) drawDarts(ctx, fit, detect.darts.map((d) => ({ tip: d.tip, tail: d.tail, label: d.override || d.scored.certain ? labelOfDart(valueOf(d)) : '?', certain: !!d.override || d.scored.certain })));
+  }, [box, fit?.s, fit?.ox, fit?.oy, live, calibrating, check, refined, points, drag, calib.active, showGrid, move.verdict, detect.darts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // lupa – detail videa pod prstem
   const drawLoupe = useCallback(
@@ -286,6 +298,14 @@ export function CameraScreen({ match, onClose, onManual }: Props) {
             ))}
           </div>
         )}
+        {!calibrating && feedback && (
+          <div className={`cam__fb fb--${feedback.kind}`} key={feedback.id}>
+            <span>{feedback.text}</span>
+            <button className="btn btn--ghost" onClick={onUndo}>
+              Zpět
+            </button>
+          </div>
+        )}
 
         {calibrating ? (
           <div className="cam__cal">
@@ -342,7 +362,7 @@ export function CameraScreen({ match, onClose, onManual }: Props) {
               >
                 {calPill.text}
               </span>
-              <span className="pill pill--off">Rozpoznávání šipek: ve vývoji</span>
+              <span className="pill pill--warn" title="Ověřeno jen na syntetických snímcích">Rozpoznávání: zkušební verze</span>
             </div>
             {move.verdict === 'moved' && (
               <p className="cam__msg cam__msg--bad">Obraz se posunul proti kalibraci. Zkontrolujte síť – pokud nesedí, překalibrujte.</p>
@@ -366,20 +386,41 @@ export function CameraScreen({ match, onClose, onManual }: Props) {
                 </button>
               )}
             </div>
-            <div className="cam__visit">
-              <span>
-                Na tahu: <b>{active !== null ? match.config.players[active] : '—'}</b>
-              </span>
-              <span className="cam__note">Kamera zatím body nezapisuje – skóre zadejte hlasem nebo ručně.</span>
-              <button className="btn" onClick={onManual}>
-                Zadat ručně
-              </button>
-            </div>
+            {calib.active ? (
+              <CameraVisitPanel
+                playerName={active !== null ? match.config.players[active] : '—'}
+                remaining={active !== null ? leg.remaining[active] : null}
+                darts={detect.darts}
+                status={detect.status}
+                perf={detect.perf}
+                enabled={detectOn}
+                onToggle={() => setDetectOn((v) => !v)}
+                onPick={detect.override}
+                onRemove={detect.remove}
+                onAddMiss={() => detect.addManual(MISS)}
+                onClear={detect.clearList}
+                onCommit={(darts) => {
+                  onCommitVisit(darts);
+                  detect.clearList();
+                }}
+              />
+            ) : (
+              <div className="cam__visit">
+                <span className="cam__note">Pro rozpoznávání šipek nejdřív zkalibrujte terč.</span>
+                <button className="btn" onClick={onManual}>
+                  Zadat ručně
+                </button>
+              </div>
+            )}
           </>
         )}
       </aside>
     </div>
   );
+}
+
+function labelOfDart(d: Dart): string {
+  return d.segment === 0 ? 'Vedle' : labelOf(d);
 }
 
 function statusText(s: string): string {

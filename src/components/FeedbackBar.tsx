@@ -16,6 +16,7 @@ export function FeedbackBar({ feedback, onUndo, typed }: { feedback: Feedback | 
   return (
     <div className={`fb fb--${feedback.kind}`} role="status" aria-live="assertive" key={feedback.id}>
       {feedback.source === 'voice' && <span className="fb__src" title="Zadáno hlasem">🎤</span>}
+      {feedback.source === 'camera' && <span className="fb__src" title="Zadáno kamerou">📷</span>}
       <span className="fb__text">{feedback.text}</span>
       {canUndo && (
         <button className="btn fb__undo" onClick={onUndo}>

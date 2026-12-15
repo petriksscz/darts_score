@@ -79,3 +79,34 @@ export function drawEdges(ctx: CanvasRenderingContext2D, fit: Fit, edges: readon
   }
   ctx.restore();
 }
+
+/** Rozpoznané šipky: osa (hrot → letka), kroužek na hrotu a hodnota. */
+export function drawDarts(ctx: CanvasRenderingContext2D, fit: Fit, darts: ReadonlyArray<{ tip: Pt; tail: Pt; label: string; certain: boolean }>) {
+  ctx.save();
+  darts.forEach((d, i) => {
+    if (d.tip.x < 0) return; // ručně přidaná šipka bez polohy
+    const p = toScreen(fit, d.tip);
+    const q = toScreen(fit, d.tail);
+    const c = d.certain ? '#4ade80' : '#facc15';
+    ctx.strokeStyle = c;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = c;
+    ctx.font = '800 16px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${i + 1}: ${d.label}`, p.x + 11, p.y - 12);
+  });
+  ctx.restore();
+}
