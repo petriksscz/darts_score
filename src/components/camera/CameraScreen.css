@@ -1,0 +1,135 @@
+.cam {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  color: var(--text);
+}
+
+.cam__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.cam__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.1rem;
+}
+
+.cam__err {
+  color: #fca5a5;
+  max-width: 32rem;
+}
+
+.cam__top,
+.cam__bottom {
+  position: relative;
+  z-index: 1;
+  background: rgba(6, 8, 13, 0.78);
+  backdrop-filter: blur(4px);
+  padding: 0.5rem max(0.6rem, env(safe-area-inset-right)) 0.5rem max(0.6rem, env(safe-area-inset-left));
+}
+
+.cam__top {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.cam__players {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.cam__pl {
+  white-space: nowrap;
+  padding: 0.1rem 0.6rem;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cam__pl b {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 0.3rem;
+}
+
+.cam__pl.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cam__pl.is-active b {
+  color: var(--accent-ink);
+}
+
+.cam__bottom {
+  grid-row: 3;
+  display: grid;
+  gap: 0.45rem;
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.cam__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pill {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.pill--ok {
+  border-color: var(--green);
+  color: #86efac;
+}
+
+.pill--warn {
+  border-color: #f59e0b;
+  color: #fcd34d;
+}
+
+.pill--off {
+  color: var(--muted);
+}
+
+.cam__visit {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.cam__note {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 12rem;
+}

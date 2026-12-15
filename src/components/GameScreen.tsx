@@ -5,6 +5,7 @@ import { computePlayerStats } from '../domain/stats';
 import type { MatchState, PlayerIndex } from '../domain/types';
 import type { AppAction, AppState, GameCommand } from '../state/gameReducer';
 import { useVoiceControl } from '../voice/useVoiceControl';
+import { CameraScreen } from './camera/CameraScreen';
 import { CheckoutDialog } from './CheckoutDialog';
 import { FeedbackBar } from './FeedbackBar';
 import { HelpDialog } from './HelpDialog';
@@ -28,6 +29,7 @@ export function GameScreen({ state, match, dispatch }: Props) {
   const [confirmExit, setConfirmExit] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showManual, setShowManual] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
 
   const manual = useCallback((command: GameCommand) => dispatch({ type: 'command', command, source: 'manual' }), [dispatch]);
 
@@ -116,6 +118,7 @@ export function GameScreen({ state, match, dispatch }: Props) {
         onMenu={() => setConfirmExit(true)}
         onHelp={() => setShowHelp(true)}
         onManual={() => setShowManual(true)}
+        onCamera={() => setShowCamera(true)}
       />
 
       <section className="game__board" aria-label="Scoreboard">
@@ -126,6 +129,8 @@ export function GameScreen({ state, match, dispatch }: Props) {
       <MicBar voice={voice} disabled={over} onManual={() => setShowManual(true)} />
 
       <FeedbackBar feedback={state.feedback} onUndo={() => manual({ type: 'undo' })} typed={showManual ? '' : typed} />
+
+      {showCamera && <CameraScreen match={match} onClose={() => setShowCamera(false)} onManual={() => setShowManual(true)} />}
 
       {showHelp && <HelpDialog voice={voice} onClose={() => setShowHelp(false)} />}
 

@@ -9,9 +9,10 @@ interface Props {
   onMenu: () => void;
   onHelp: () => void;
   onManual: () => void;
+  onCamera: () => void;
 }
 
-export function MatchHeader({ match, onStats, onMenu, onHelp, onManual }: Props) {
+export function MatchHeader({ match, onStats, onMenu, onHelp, onManual, onCamera }: Props) {
   const { config, legs, setsWon, legsWonInSet, legsWonTotal } = match;
   const leg = legs[legs.length - 1];
   const isSets = config.format.kind === 'sets';
@@ -47,6 +48,9 @@ export function MatchHeader({ match, onStats, onMenu, onHelp, onManual }: Props)
         {createElement('claude-share')}
         <button className="btn mh__help" onClick={onHelp} aria-label="Nápověda – co říkat">
           ? <span className="mh__lbl">Co říkat</span>
+        </button>
+        <button className="btn btn--ghost" onClick={onCamera} title="Kamerový režim (ve vývoji)">
+          Kamera
         </button>
         <button className="btn btn--ghost" onClick={onManual} title="Ruční zadání skóre">
           Ručně
